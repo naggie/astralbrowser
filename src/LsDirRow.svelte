@@ -21,11 +21,11 @@
 </script>
 <tr class:selected bind:this={tr}>
     {#if item.type == "directory"}
-        <td><a class="astralbrowser-directory" href={'#' + joinPath(path, item.name, "/")}>{joinPath(item.name, "/")}</a></td>
-        <td></td>
-        <td>{humanRelativeTime(item.mtime)}</td>
+        <td class="name"><a class="astralbrowser-directory" href={'#' + joinPath(path, item.name, "/")}>{joinPath(item.name, "/")}</a></td>
+        <td class="size"></td>
+        <td class="mtime">{humanRelativeTime(item.mtime)}</td>
     {:else if item.type == "file"}
-        <td>
+        <td class="name">
             <a href={joinPath(mountPoint, path, item.name)}>{item.name}</a>
             {#if onAudioPlay}
                 <button class="audio-play-btn" class:playing={audioPlaying} aria-label={audioPlaying ? "Stop" : "Play"} onclick={() => audioPlaying ? onAudioStop?.() : onAudioPlay?.()}>
@@ -37,8 +37,8 @@
                 </button>
             {/if}
         </td>
-        <td>{humanFileSize(item.size)}</td>
-        <td>{humanRelativeTime(item.mtime)}</td>
+        <td class="size">{humanFileSize(item.size)}</td>
+        <td class="mtime">{humanRelativeTime(item.mtime)}</td>
     {/if}
 </tr>
 
@@ -83,16 +83,53 @@
         visibility: visible;
     }
 
-    /* no hover on touch; show permanently */
+    /* Phones: each row reflows into a two-line block, as monitorlizard's
+       ReportTable. Name on top, age and size under it in muted text. No
+       backgrounds or margins of its own: the host's (aerogel's) row stripes
+       and selected outline carry over, as the tr stays a tr. */
     @media (max-width: 700px) {
+        tr {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) auto;
+            grid-template-areas:
+                'name name'
+                'mtime size';
+            gap: 2px 8px;
+            padding: 10px;
+        }
+
+        td {
+            padding: 0;
+            line-height: normal;
+        }
+
+        /* bigger icon -> taller button; name line keeps the button's height
+           whether or not one is present */
+        .name {
+            grid-area: name;
+            line-height: 32px;
+            overflow-wrap: anywhere;
+        }
+
+        .mtime,
+        .size {
+            font-size: 13px;
+            color: var(--text-muted, #555);
+        }
+
+        .mtime {
+            grid-area: mtime;
+        }
+
+        .size {
+            grid-area: size;
+            text-align: right;
+        }
+
+        /* no hover on touch; show permanently */
         .audio-play-btn {
             visibility: visible;
             font-size: 22px;
-        }
-
-        /* bigger icon -> taller button; keep every row's height in step */
-        td {
-            line-height: 32px;
         }
     }
 </style>

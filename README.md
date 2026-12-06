@@ -46,9 +46,10 @@ hidden from the listing.
 
 ### Responsive layout
 
-On narrow screens (≤700px) the table collapses into cards: the name is
-prominent with size/date/path flowing inline below it, and audio buttons are
-always visible (no hover on touch).
+On narrow screens (≤700px) each table row reflows into two lines: the name
+on top with age/size (listing) or path (search) muted below it. Rows keep the
+host page's stripes and selection outline. Audio buttons are always visible
+(no hover on touch).
 
 ## Demo
 

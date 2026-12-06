@@ -113,4 +113,16 @@
         background-color: white;
         transition: width 200ms;
     }
+
+    /* Phones: rows reflow into blocks (see SearchResultRow), so no header */
+    @media (max-width: 700px) {
+        table,
+        tbody {
+            display: block;
+        }
+
+        thead {
+            display: none;
+        }
+    }
 </style>

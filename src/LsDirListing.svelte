@@ -198,7 +198,7 @@
     <tbody bind:this={tbody}>
     {#if path != "/"}
       <tr class:selected={selected == -1}>
-        <td><a class="astralbrowser-parent-directory" href={'#' + parentDir(path)}>../ <em>parent directory</em></a></td>
+        <td class="name"><a class="astralbrowser-parent-directory" href={'#' + parentDir(path)}>../ <em>parent directory</em></a></td>
         <td></td>
         <td></td>
       </tr>
@@ -215,3 +215,26 @@
     {/each}
     </tbody>
 </table>
+
+<style>
+    /* Phones: rows reflow into blocks (see LsDirRow), so no header */
+    @media (max-width: 700px) {
+        table,
+        tbody,
+        tr {
+            display: block;
+        }
+
+        thead,
+        td:not(.name) {
+            display: none;
+        }
+
+        /* parent directory row: same gutter and name line as LsDirRow */
+        td.name {
+            display: block;
+            padding: 10px;
+            line-height: 32px;
+        }
+    }
+</style>
