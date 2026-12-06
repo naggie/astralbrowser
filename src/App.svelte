@@ -105,8 +105,11 @@
         <input type="text" value={query && "Search results" || path} name="path" spellcheck="false" disabled={!!query}>
         <input type="submit" hidden />
     </form>
-    <form id="astralbrowser-toolbar-search" onsubmit={(e) => e.preventDefault()}>
-        <input type="text" value={query} oninput={handleSearchInput} name="query" placeholder="Search [t]" spellcheck="false" autocomplete="off" bind:this={input} />
+    <!-- .search is aerogel's search card (static/css/search.css), as
+         monitorlizard's. Undefined on pages without aerogel, such as the
+         demo, so the plain input styling there stays -->
+    <form id="astralbrowser-toolbar-search" class="search" onsubmit={(e) => e.preventDefault()}>
+        <input type="search" value={query} oninput={handleSearchInput} name="query" placeholder="Search [t]" spellcheck="false" autocomplete="off" bind:this={input} />
         <input type="submit" hidden />
     </form>
 </div>
@@ -119,9 +122,11 @@
 {/if}
 
 <style>
-    /* hack: assumes mount target has id="astralbrowser" */
+    /* hack: assumes mount target has id="astralbrowser". All round, not
+       just at the sides: with 0 at the top the demo's toolbar touched the
+       box's top edge (aerogel gives #centre > div no padding either) */
     :global(#astralbrowser) {
-        padding: 0 20px;
+        padding: 20px;
     }
 
     :global(#astralbrowser-toolbar) {
@@ -138,6 +143,22 @@
 
     :global(#astralbrowser-toolbar-search) {
         width:30%;
+    }
+
+    /* phones: search full width above the path */
+    @media (max-width: 700px) {
+        :global(#astralbrowser-toolbar) {
+            flex-direction: column;
+        }
+
+        :global(#astralbrowser-toolbar-path),
+        :global(#astralbrowser-toolbar-search) {
+            width: 100%;
+        }
+
+        :global(#astralbrowser-toolbar-search) {
+            order: -1;
+        }
     }
 
     :global(#astralbrowser-toolbar form input[name=path]),
