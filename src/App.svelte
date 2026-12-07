@@ -9,6 +9,9 @@
     let { mountPoint }: { mountPoint: string } = $props();
 
     let input: HTMLInputElement;
+    let pathInput: HTMLInputElement;
+    // text hidden off the path's left edge, faded there to show it
+    let pathClipped: boolean = $state(false);
 
     // mountPoint is fixed at mount time; untrack avoids a spurious reactivity warning
     const indexUrl = new URL(joinPath(untrack(() => mountPoint), '.index.txt'), window.location.origin).href;
@@ -112,6 +115,15 @@
         openSearch();
     }
 
+    // Scroll a long path to its end, where the current directory's name is.
+    // Read path and searching so this reruns on navigation and when the path
+    // is swapped back in on phones: display: none drops the scroll position
+    $effect(() => {
+        path; searching;
+        pathInput.scrollLeft = pathInput.scrollWidth;
+        pathClipped = pathInput.scrollLeft > 0;
+    });
+
     onMount(() => {
         input.focus();
     });
@@ -121,7 +133,7 @@
 
 <div id="astralbrowser-toolbar" class:searching>
     <form id="astralbrowser-toolbar-path" onsubmit={(e) => { e.preventDefault(); handlePathSubmit(e); }}>
-        <input type="text" value={query && "Search results" || path} name="path" spellcheck="false" disabled={!!query}>
+        <input type="text" value={query && "Search results" || path} name="path" spellcheck="false" disabled={!!query} bind:this={pathInput} class:clipped={pathClipped} onscroll={() => pathClipped = pathInput.scrollLeft > 0}>
         <input type="submit" hidden />
     </form>
     <button type="button" id="astralbrowser-toolbar-open-search" aria-label="Search" onclick={openSearch}></button>
@@ -231,5 +243,12 @@
         padding-left: 0;
         /* aerogel's input margin (8px 0) would push the text below centre */
         margin: 0;
+    }
+
+    /* a mask, not aerogel's bar fade (a gradient in the bar's colour laid
+       over the edge): the path sits on #astralbrowser's gradient, which no
+       single colour matches */
+    :global(#astralbrowser-toolbar form input[name="path"].clipped) {
+        mask-image: linear-gradient(to right, transparent, black 40px);
     }
 </style>
