@@ -106,8 +106,7 @@
         <input type="submit" hidden />
     </form>
     <!-- .search is aerogel's search card (static/css/search.css), as
-         monitorlizard's. Undefined on pages without aerogel, such as the
-         demo, so the plain input styling there stays -->
+         monitorlizard's. The demo's global.css carries a copy -->
     <form id="astralbrowser-toolbar-search" class="search" onsubmit={(e) => e.preventDefault()}>
         <input type="search" value={query} oninput={handleSearchInput} name="query" placeholder="Search [t]" spellcheck="false" autocomplete="off" bind:this={input} />
         <input type="submit" hidden />
@@ -129,8 +128,10 @@
         padding: 20px;
     }
 
+    /* centred: the search card is 52px tall, the path input shorter */
     :global(#astralbrowser-toolbar) {
         display:flex;
+        align-items: center;
     }
 
     :global(#astralbrowser-toolbar input) {
@@ -168,5 +169,7 @@
         color: var(--heading);
         box-shadow: none;
         padding-left: 0;
+        /* aerogel's input margin (8px 0) would push the text below centre */
+        margin: 0;
     }
 </style>

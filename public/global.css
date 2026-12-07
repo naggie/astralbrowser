@@ -73,16 +73,50 @@ a.button {
     margin-bottom: 20px;
 }
 
-#astralbrowser-toolbar-search input {
-    outline: 1px solid rgba(0, 0, 0, 0.4);
-    background: white;
-    border-width: 0;
+/* aerogel's search card (static/css/search.css), with its colour tokens
+ * resolved to this page's, so the demo looks like an aerogel embed */
+.search {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 0 20px;
+    background: #b3eaff;
+    /* the page's own colour, so the edge needs a line to stand off it */
+    border: 1px solid rgba(0, 0, 0, 0.1);
+    border-radius: 3px;
+    box-shadow: 0 2px 3px rgba(0, 0, 0, 0.3);
+    color: #555;
+    cursor: text;
 }
 
-#astralbrowser-toolbar-search input:focus {
-    outline: 1px solid #444;
-    background: white;
-    border-width: 0;
+.search:focus-within {
+    outline: 2px solid #000;
+    outline-offset: -2px;
+}
+
+/* a mask over currentColor, so the glyph follows the text colour */
+.search::before {
+    content: "";
+    flex: none;
+    width: 20px;
+    height: 20px;
+    background: currentColor;
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='10.5' cy='10.5' r='6.5'/%3E%3Cpath d='M15.5 15.5 21 21'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+
+.search > input[type="search"] {
+    flex: 1;
+    min-width: 0;
+    height: 52px;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    outline: 0;
+    box-shadow: none;
+    background: transparent;
+    color: #111;
+    font-size: 18px;
+    appearance: none;
 }
 
 a,
