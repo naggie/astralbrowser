@@ -4,7 +4,7 @@
     import { joinPath } from './util';
     import SearchEngineWorker from './searchengineworker?worker&inline';
     import SearchResultsView from './SearchResultsView.svelte';
-    import { onMount, untrack } from 'svelte';
+    import { flushSync, onMount, untrack } from 'svelte';
 
     let { mountPoint }: { mountPoint: string } = $props();
 
@@ -26,6 +26,10 @@
     let path: string = $derived(hashToPath($hash));
     // Directory to return to when a search is cleared, captured on entry.
     let preSearchHash: string = "";
+    // Narrow screens hide the search box behind an icon; open swaps it in
+    // for the path. A query keeps it open, for deep links and back/forward.
+    let searchOpen: boolean = $state(false);
+    let searching: boolean = $derived(searchOpen || !!query);
 
     const searchEngineWorker = new SearchEngineWorker();
     searchEngineWorker.onmessage = (e) => {
@@ -72,7 +76,22 @@
     // Keep search box in sync with the hash for back/forward and deep links.
     $effect(() => {
         query = hashToQuery($hash);
+        // left search, such as by a result link: back to the path. Not while
+        // typing, where deleting the last character also returns to a path
+        if (!query && document.activeElement !== input) searchOpen = false;
     });
+
+    // flushSync so the box is shown before focus: iOS raises the keyboard
+    // only for a focus() made synchronously within the tap
+    function openSearch() {
+        flushSync(() => searchOpen = true);
+        input.focus();
+    }
+
+    function closeSearch() {
+        searchOpen = false;
+        if (query) navigateHash(preSearchHash, true);  // restore directory in place
+    }
 
     $effect(() => {
         searchEngineWorker.postMessage({type:"newSearch", query: query});
@@ -90,7 +109,7 @@
         const el = document.activeElement;
         if (el instanceof HTMLInputElement || el instanceof HTMLTextAreaElement) return;
         e.preventDefault();  // stop "t" landing in the box
-        input.focus();
+        openSearch();
     }
 
     onMount(() => {
@@ -100,15 +119,17 @@
 
 <svelte:window onkeydown={handleKeydown} />
 
-<div id="astralbrowser-toolbar">
+<div id="astralbrowser-toolbar" class:searching>
     <form id="astralbrowser-toolbar-path" onsubmit={(e) => { e.preventDefault(); handlePathSubmit(e); }}>
         <input type="text" value={query && "Search results" || path} name="path" spellcheck="false" disabled={!!query}>
         <input type="submit" hidden />
     </form>
+    <button type="button" id="astralbrowser-toolbar-open-search" aria-label="Search" onclick={openSearch}></button>
     <!-- .search is aerogel's search card (static/css/search.css), as
          monitorlizard's. The demo's global.css carries a copy -->
     <form id="astralbrowser-toolbar-search" class="search" onsubmit={(e) => e.preventDefault()}>
         <input type="search" value={query} oninput={handleSearchInput} name="query" placeholder="Search [t]" spellcheck="false" autocomplete="off" bind:this={input} />
+        <button type="button" id="astralbrowser-toolbar-close-search" aria-label="Close search" onclick={closeSearch}></button>
         <input type="submit" hidden />
     </form>
 </div>
@@ -146,19 +167,58 @@
         width:30%;
     }
 
-    /* phones: search full width above the path */
+    /* icon buttons: a glyph masked over currentColor, so it follows the
+       text colour, on a 44px tap target. Reset in full, as aerogel styles
+       every button and form button as a bevelled CTA */
+    :global(#astralbrowser-toolbar-open-search),
+    :global(#astralbrowser-toolbar-close-search) {
+        display: none;
+        flex: none;
+        width: 44px;
+        height: 44px;
+        margin: 0;
+        padding: 0;
+        border: 0;
+        box-shadow: none;
+        background: currentColor;
+        cursor: pointer;
+    }
+
+    :global(#astralbrowser-toolbar-open-search) {
+        mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='10.5' cy='10.5' r='6.5'/%3E%3Cpath d='M15.5 15.5 21 21'/%3E%3C/svg%3E") center / 24px no-repeat;
+    }
+
+    :global(#astralbrowser-toolbar-close-search) {
+        /* to the card's edge padding, so the glyph is not inset twice */
+        margin-right: -12px;
+        mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M6 6 18 18M18 6 6 18'/%3E%3C/svg%3E") center / 20px no-repeat;
+    }
+
+    /* phones: the path with a search icon beside it; tapping the icon swaps
+       the path for a full width search box with a close button */
     @media (max-width: 700px) {
-        :global(#astralbrowser-toolbar) {
-            flex-direction: column;
+        :global(#astralbrowser-toolbar-path) {
+            flex: 1;
+            min-width: 0;
         }
 
-        :global(#astralbrowser-toolbar-path),
         :global(#astralbrowser-toolbar-search) {
             width: 100%;
         }
 
-        :global(#astralbrowser-toolbar-search) {
-            order: -1;
+        :global(#astralbrowser-toolbar:not(.searching) #astralbrowser-toolbar-search),
+        :global(#astralbrowser-toolbar.searching #astralbrowser-toolbar-path) {
+            display: none;
+        }
+
+        :global(#astralbrowser-toolbar:not(.searching) #astralbrowser-toolbar-open-search),
+        :global(#astralbrowser-toolbar.searching #astralbrowser-toolbar-close-search) {
+            display: block;
+        }
+
+        /* the close button stands in for it; both showed side by side */
+        :global(#astralbrowser-toolbar-search input::-webkit-search-cancel-button) {
+            display: none;
         }
     }
 

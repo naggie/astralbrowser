@@ -16,6 +16,10 @@ else is a directory path. Searching pushes a single history entry then replaces
 it on each keystroke, so back/forward and deep links work without flooding the
 back stack. Clearing the search restores the directory you were in.
 
+On screens 700px wide or less the search box hides behind an icon beside the
+path. Tapping it swaps the path for a full width search box; its close button
+clears the search and swaps the path back.
+
 ### Keyboard navigation
 
 - **Up / Down** — move the row selection (wraps; Down from no selection starts
