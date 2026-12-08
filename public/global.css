@@ -80,8 +80,8 @@ a.button {
     align-items: center;
     gap: 12px;
     padding: 0 20px;
-    background: #b3eaff;
-    /* the page's own colour, so the edge needs a line to stand off it */
+    background: white;
+    /* the edge needs a line to stand off a pale page */
     border: 1px solid rgba(0, 0, 0, 0.1);
     border-radius: 3px;
     box-shadow: 0 2px 3px rgba(0, 0, 0, 0.3);
